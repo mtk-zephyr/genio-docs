@@ -1740,6 +1740,7 @@ On both EVKs, with the cells of this release:
 | Audio samples run but capture silence or report a DMA position outside the buffer | The audio power domain is off, the cell is not an AFE cell, the image was built without `mtk-afe`, or wires are missing | Work through [Section 7.3](#73-audio-samples) |
 | Zephyr code runs slower than expected, or its processing times vary from run to run | Linux's `schedutil` governor lowers the clock of Zephyr's cluster while Linux is idle | Select the `performance` governor (see [Section 6.4](#64-choosing-a-cell)) |
 | A Linux CPU is missing from `/sys/devices/system/cpu/online` | A cell uses it | Expected; `jailhouse cell destroy` returns it to Linux |
+| When a cell is created, the kernel logs lines like `IRQ308: set affinity failed(-22).` | Linux takes the cell's CPUs offline and sets the affinity of its interrupts again. Some interrupts accept no change of affinity; Linux logs one line for each of them and each CPU. They are not delivered to the cell's CPUs and keep working. The interrupt numbers differ between the boards and between boots | None: the messages are harmless, on both boards |
 | Zephyr build fails because CMake or Python is too old | The host provides versions below CMake 3.28 or Python 3.12 | Use Ubuntu 24.04, or install newer versions (see [Section 5.1](#51-installing-the-host-dependencies)) |
 
 ---
