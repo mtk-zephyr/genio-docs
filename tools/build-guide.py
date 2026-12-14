@@ -161,6 +161,8 @@ def main():
 	title, meta, body_md, revisions = split_source(SRC.read_text())
 	rev = revisions[-1] if revisions else ["", "", ""]
 	status = meta.get("Document status", "")
+	# the cover label and the footer take the status up to its first ";"
+	label = status.split(";")[0].strip()
 	updated = meta.get("Last updated", "")
 
 	soup = prepare(body_md)
@@ -181,7 +183,7 @@ def main():
 		"hypervisor, flash it to a Genio 510 or Genio 700 EVK, build Zephyr applications, and run "
 		"Zephyr on dedicated CPU cores next to Linux: on a Cortex-A55, a Cortex-A78, two cores, or "
 		"with the audio front end, each cell with a watchdog of its own.",
-		status)
+		label)
 	info = docinfo_html([
 		("Title", title), ("Document type", "User guide"), ("Status", status),
 		("Revision", rev[0]), ("Applies to", inline(meta.get("Applies to", ""))),
@@ -193,7 +195,7 @@ def main():
 		description="User guide: building, flashing and running Linux, the Jailhouse hypervisor and "
 			"Zephyr on the Genio 510 and Genio 700 EVKs.",
 		keywords="MediaTek, Genio, Jailhouse, Zephyr, Yocto, MT8370, MT8390",
-		footer=f"Jailhouse and Zephyr on Genio EVKs  ·  {status} · Revision {rev[0]} · {updated}",
+		footer=f"Jailhouse and Zephyr on Genio EVKs  ·  {label} · Revision {rev[0]} · {updated}",
 		parts=[cover, info, toc_html(toc), str(body)])
 	print(f"wrote {OUT}")
 
