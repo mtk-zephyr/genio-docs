@@ -1282,6 +1282,10 @@ missing: the driver still reports success, but no audio moves.
    For example, `loopback_dl11_ul8` connects eTDM_OUT1 to eTDM_IN1: pin 5 to
    126, pin 6 to 127, and pin 11 to 128.
 
+After an AFE cell has run, restart the board before you use Linux's audio
+through the audio front end again (see
+[Section 10.7](#107-known-limitations)).
+
 Do not use the eTDM ports from Linux while an AFE cell runs: the AFE cells
 share the audio front end with Linux. While an AFE cell exists, Linux cannot
 reset the audio subsystem: the hypervisor keeps the cell's value of the audio
@@ -1938,6 +1942,11 @@ start only its own CPUs; `CPU_ON` for any other CPU returns `DENIED`.
   reach memory outside the cell and stop or disturb the whole system. Run
   in them only software that you trust as much as Linux (see the caution in
   [Section 6.4](#64-choosing-a-cell)).
+- After an AFE cell has run, restart the board before you use Linux's audio
+  through the audio front end again. Until the restart, do not play or
+  record there from Linux, also not with Jailhouse disabled or after setting
+  the audio power control back to `auto`: the board can stop and is then
+  restarted by its watchdog.
 - Linux sets the clocks of both CPU clusters. Zephyr runs at the frequency
   that Linux selects for the cluster of its CPUs (see
   [Section 6.4](#64-choosing-a-cell)).
