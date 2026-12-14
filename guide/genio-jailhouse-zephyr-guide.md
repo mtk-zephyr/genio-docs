@@ -1941,7 +1941,10 @@ start only its own CPUs; `CPU_ON` for any other CPU returns `DENIED`.
   confined to its memory and to the devices and register fields that it is
   granted (for the AFE cells, see the caution in
   [Section 6.4](#64-choosing-a-cell)), but a fault in any cell can still stop
-  or disturb Linux.
+  or disturb Linux. Fixes land on the branch `scarthgap` of MediaTek
+  Jailhouse after v26.1; its
+  [`changes-since-v26.1.md`](https://github.com/mtk-jailhouse/jailhouse/blob/scarthgap/Documentation/changes-since-v26.1.md)
+  lists them.
 - The AFE cells share the audio front end, its clocks and the audio power
   domain with Linux. Linux must keep the audio power domain on and must not
   use the eTDM ports while an AFE cell runs.
@@ -2004,6 +2007,7 @@ start only its own CPUs; `CPU_ON` for any other CPU returns `DENIED`.
 | MediaTek Zephyr | <https://github.com/mtk-zephyr/mtk-zephyr> |
 | MediaTek Jailhouse | <https://github.com/mtk-jailhouse/jailhouse> |
 | MediaTek Jailhouse `v26.1` release notes | <https://github.com/mtk-jailhouse/jailhouse/blob/scarthgap/Documentation/v26.1-release-notes.md> |
+| Changes on `scarthgap` after v26.1 (`changes-since-v26.1.md`) | <https://github.com/mtk-jailhouse/jailhouse/blob/scarthgap/Documentation/changes-since-v26.1.md> |
 | Restarting failed cells (`cell-restart.md`) | <https://github.com/mtk-jailhouse/jailhouse/blob/scarthgap/Documentation/cell-restart.md> |
 | The cell configuration format (`configuration-format.md`) | <https://github.com/mtk-jailhouse/jailhouse/blob/scarthgap/Documentation/configuration-format.md> |
 | Jailhouse project | <https://github.com/siemens/jailhouse> |
