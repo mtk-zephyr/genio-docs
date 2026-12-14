@@ -1924,6 +1924,12 @@ start only its own CPUs; `CPU_ON` for any other CPU returns `DENIED`.
   memory window, UART1 and GPIO pins.
 - Zephyr can use only the devices that its cell grants. Other devices stay
   with Linux.
+- Isolation covers memory and granted devices, not yet Linux's
+  availability. At `v26.1`, a Zephyr cell without the audio front end is
+  confined to its memory and to the devices and register fields that it is
+  granted (for the AFE cells, see the caution in
+  [Section 6.4](#64-choosing-a-cell)), but a fault in any cell can still stop
+  or disturb Linux.
 - The AFE cells share the audio front end, its clocks and the audio power
   domain with Linux. Linux must keep the audio power domain on and must not
   use the eTDM ports while an AFE cell runs.
