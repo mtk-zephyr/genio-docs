@@ -6,7 +6,7 @@
 |---|---|
 | Document status | Released |
 | Applies to | Genio 510 EVK (MT8370), Genio 700 EVK (MT8390) |
-| Software | IoT Yocto v26.1 (`rity-scarthgap-v26.1`) with the `jailhouse` feature; MediaTek Jailhouse `v26.1`; MediaTek Zephyr and MediaTek Zephyr Samples `v26.1` (Zephyr 4.5.0) with Zephyr SDK 1.0.1 |
+| Software | IoT Yocto with the `jailhouse` feature (see Section 3.1); MediaTek Jailhouse `v26.1`; MediaTek Zephyr and MediaTek Zephyr Samples `v26.1` (Zephyr 4.5.0) with Zephyr SDK 1.0.1 |
 | License | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Last updated | 2026-11-03 |
 
@@ -131,7 +131,7 @@ Cortex-A55 cores (see [Section 6.4](#64-choosing-a-cell)).
 
 | Component | Source | Notes |
 |---|---|---|
-| IoT Yocto BSP v26.1 | `https://gitlab.com/mediatek/aiot/bsp/manifest.git`, tag `rity-scarthgap-v26.1` | Yocto Project 5.0 (Scarthgap), Linux 6.6 |
+| IoT Yocto BSP | `https://gitlab.com/mediatek/aiot/bsp/manifest.git`, the tag of an IoT Yocto release that includes the `jailhouse` feature (see [Section 3.1](#31-preparing-the-host-and-fetching-the-bsp)) | Yocto Project 5.0 (Scarthgap), Linux 6.6 |
 | `meta-mediatek-bsp` and `meta-rity` | Part of the BSP manifest | With the `jailhouse` distribution feature: the `jailhouse` recipe (MediaTek Jailhouse), the Jailhouse kernel support and the device-tree overlay `jailhouse.dtbo` (`meta-mediatek-bsp`), and Jailhouse in `rity-bringup-image` (`meta-rity`) |
 | MediaTek Jailhouse | `https://github.com/mtk-jailhouse/jailhouse`, release tag `v26.1` on the branch `scarthgap` | Built by the `jailhouse` recipe from the release tag; you do not need to fetch it yourself |
 | MediaTek Zephyr | `https://github.com/mtk-zephyr/mtk-zephyr`, tag `v26.1` on the branch `mtk-v4.5.0` | Zephyr 4.5.0 with the Genio board support |
@@ -204,16 +204,25 @@ Follow these sections of the IoT Yocto Get Started guide:
 1. [Linux build environment][iot-build-env]: install the host packages and
    the `repo` tool.
 2. [Build from Source Code][iot-build-code], sections *Project Root*,
-   *Download the Recipes* and *Configure Build Environment*. Use IoT Yocto
-   v26.1, the first release with the Jailhouse feature of
-   [Section 3.2](#32-enabling-the-jailhouse-feature). The steps are:
+   *Download the Recipes* and *Configure Build Environment*. Use an IoT
+   Yocto release that includes the `jailhouse` feature of
+   [Section 3.2](#32-enabling-the-jailhouse-feature). Replace
+   `<release-tag>` below with its manifest tag (`rity-scarthgap-v<version>`).
+
+   > **Note:** As of December 2026, the `jailhouse` feature is not yet part
+   > of a published IoT Yocto release, and the steps of this chapter need
+   > one. Until it is, build Jailhouse with IoT Yocto v26.0 as described in
+   > [Section 3.2](#32-enabling-the-jailhouse-feature), "With IoT Yocto
+   > v26.0".
+
+   The steps are:
 
    **Host**
 
    ```bash
    mkdir iot-yocto && cd iot-yocto
    export PROJ_ROOT=$(pwd)
-   repo init -u https://gitlab.com/mediatek/aiot/bsp/manifest.git -b refs/tags/rity-scarthgap-v26.1
+   repo init -u https://gitlab.com/mediatek/aiot/bsp/manifest.git -b refs/tags/<release-tag>
    repo sync
    export TEMPLATECONF=$PROJ_ROOT/src/meta-rity/meta/conf/templates/default/
    source src/poky/oe-init-build-env build
@@ -277,8 +286,9 @@ v26.0, Jailhouse comes from the `meta-mediatek-experimental` layer and the
 line `IMAGE_INSTALL:append = " jailhouse"` instead of the feature line. That
 layer builds an earlier release of MediaTek Jailhouse, not v26.1 (the tag
 `v26.1` on the branch `scarthgap`): it has no watchdog for the cells, and
-its cells are named `zephyr`. Revision 1.0 of this guide describes it. The
-layer is added with:
+its cells are named `zephyr`. With v26.0, follow revision 1.0 of this
+guide (the release `v1.0` of genio-docs), which describes that hypervisor,
+its cells and the Zephyr images that go with it. The layer is added with:
 
 **Host**
 
