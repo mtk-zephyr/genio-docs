@@ -920,6 +920,19 @@ memory, all shared with Linux, the eTDM pins, the audio SiP call, and the
 audio reset through its watchdog (see
 [Section 10.3](#103-resources-of-the-zephyr-cells)).
 
+> **Caution:** The two kinds of Zephyr cell are not isolated in the same
+> way. A cell without the audio front end (`-zephyr`, `-zephyr-a78`,
+> `-zephyr-smp`, `-zephyr-a78-smp`, `-zephyr-rpmsg`) can reach only the
+> memory, devices and register fields that it is granted. An AFE cell
+> (`-zephyr-afe`, `-zephyr-afe-a78`, `-zephyr-afe-smp`,
+> `-zephyr-afe-a78-smp`) shares audio and clock hardware with Linux that
+> Jailhouse does not yet mediate. A fault in the cell's software, or an
+> attacker who controls it, can read and write memory outside the cell,
+> including that of Linux and of the hypervisor, and can stop or disturb
+> the whole system. Treat an AFE cell as part of Linux: run in it only
+> software that you trust as much as Linux, and use a cell without the
+> audio front end where Zephyr must be isolated from Linux.
+
 To use a different cell, destroy the current one first (see
 [Section 6.8](#68-stopping-and-restarting-a-cell)), then create the new one:
 
@@ -1818,7 +1831,8 @@ The AFE cells additionally grant:
 
 | Resource | Details |
 |---|---|
-| Audio front end | Registers at `0x10b10000` (64 KiB), and the audio clocks, shared with Linux |
+| Audio front end | Registers at `0x10b10000` (64 KiB), shared with Linux |
+| Clock, PLL and infrastructure registers | The first 4 KiB of `topckgen` (`0x10000000`) and of `apmixedsys` (`0x1000c000`), `infracfg_ao` from `0x10001400` to `0x10001fff` (32-bit accesses), and the page at `0x10b91000`, shared with Linux |
 | Audio reset | The audio subsystem reset (`AUDIO_SW_RST`) through the watchdog's reset register; writes to the other resets are ignored |
 | Audio DMA memory | 8 MiB at `0x61000000`, shared with Linux |
 | Secure monitor call | `MT8188_SIP_AUDIO_CONTROL` |
@@ -1913,6 +1927,11 @@ start only its own CPUs; `CPU_ON` for any other CPU returns `DENIED`.
 - The AFE cells share the audio front end, its clocks and the audio power
   domain with Linux. Linux must keep the audio power domain on and must not
   use the eTDM ports while an AFE cell runs.
+- The AFE cells are not isolated from Linux: they share audio and clock
+  hardware with Linux that Jailhouse does not yet mediate, so they can
+  reach memory outside the cell and stop or disturb the whole system. Run
+  in them only software that you trust as much as Linux (see the caution in
+  [Section 6.4](#64-choosing-a-cell)).
 - Linux sets the clocks of both CPU clusters. Zephyr runs at the frequency
   that Linux selects for the cluster of its CPUs (see
   [Section 6.4](#64-choosing-a-cell)).
