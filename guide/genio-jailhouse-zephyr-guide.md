@@ -1136,6 +1136,14 @@ adb shell 'jailhouse cell shutdown zephyr && jailhouse cell load zephyr /root/ze
 The cell then runs the new image. (Before MediaTek Jailhouse v26.1, the Genio
 700 EVK could run the previous image from its CPU's instruction cache.)
 
+With MediaTek Jailhouse `v26.1`, when the image uses pin interrupts (EINTs),
+destroy and create the cell instead of reloading it in place; otherwise Linux
+may receive none of its own pin interrupts until the cell is started again or
+destroyed. Likewise, after such a cell has failed because one of its CPUs
+faulted, destroy it or let the restart daemon restart it (see
+[Section 8.4](#84-restarting-failed-cells)); until then, Linux may receive
+none of its own pin interrupts.
+
 ### 6.9 Disabling Jailhouse
 
 **Board**
