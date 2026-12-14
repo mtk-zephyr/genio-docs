@@ -1309,6 +1309,11 @@ period. Measured on the Genio 510 EVK at 2.0 GHz, the longest handler per
 5 ms tick took 1000 µs against 52 µs on an A55, and 96 µs against 17 µs on
 an A78. A production driver should map the buffers cacheable.
 
+With MediaTek Zephyr `v26.1`, give the audio driver buffers whose address
+and size are multiples of 64 bytes, as the samples do. With other buffers,
+each time a stream wraps around its buffer, a capture can write up to 48 bytes
+past the buffer's end, and a playback can play up to 48 bytes from past it.
+
 ### 7.4 RPMsg with Linux
 
 The `-zephyr-rpmsg` cells connect Zephyr and Linux through shared memory, for
