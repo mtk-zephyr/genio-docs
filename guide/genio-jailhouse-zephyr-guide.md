@@ -1639,9 +1639,10 @@ systemd unit `jailhouse-cell-restartd.service`, and enables the unit. The
 unit starts only when its configuration file exists, so writing that file is
 the one step needed.
 
-1. Create `/etc/jailhouse/cell-restart.conf`. Each section names a cell by
-   its name and gives its configuration file and its image; use your board's
-   files and the paths of your images:
+1. Create `/etc/jailhouse/cell-restart.conf`, owned by root and writable
+   only by root. Each section names a cell by its name and gives its
+   configuration file and its image; use your board's files and the paths of
+   your images:
 
    ```
    [DEFAULT]
@@ -1664,7 +1665,7 @@ the one step needed.
    | `image` | The image and its load address; one line per image |
    | `remoteproc` | The remote processor to detach before the cell is destroyed, until its state reads `detached`; the RPMsg cell needs it (see [Section 7.4](#74-rpmsg-with-linux)) |
    | `before`, `after` | Shell commands to run before the restart and after the cell has started again, for example to stop and start the applications that use the cell |
-   | `restart_limit`, `restart_window` | After `restart_limit` restarts within `restart_window` seconds, the cell stays failed until it runs again |
+   | `restart_limit`, `restart_window` | After `restart_limit` restarts within `restart_window` seconds, the daemon gives up on the cell (see below) |
 
 2. Start the daemon with the new configuration:
 
@@ -1681,9 +1682,14 @@ For each failed cell that the file names, the daemon runs the `before`
 command, detaches the remote processor, if any, destroys the cell, creates
 it, loads its images, starts it, and runs the `after` command. The log shows
 `zephyr: restarting` and `zephyr: restarted`. Restarts back off: 0, 1, 3, 7,
-15 and at most 30 s after the failure. After too many restarts, the log
-shows `zephyr: failed 5 times within 300 s, not restarted until it runs
-again`.
+15 and at most 30 s after the failure. After too many restarts, the daemon
+gives up on the cell, and the log shows `zephyr: failed 5 times within
+300 s, not restarted until it runs again`. With MediaTek Jailhouse `v26.1`,
+the cell is still restarted again once its oldest restart is more than
+`restart_window` seconds old. On the branch `scarthgap` after v26.1, the
+cell stays failed until it has been seen running, for example after you
+started it by hand (see `changes-since-v26.1.md` in
+[Section 11](#11-related-documentation)).
 
 The daemon restarts only the cells that fail. A cell that you create,
 destroy or load by hand behaves as before; to keep a failed cell for
@@ -1695,8 +1701,6 @@ Further details:
   `restart_window` default to 5 and 300.
 - If the `before` command fails, the restart is not attempted, and it counts
   as a restart.
-- A cell that the daemon gave up on is restarted again only after it has
-  been seen running, for example after you started it by hand.
 - An unreadable or invalid configuration makes the daemon exit with an
   error, which its log shows; systemd then starts it again. Check a
   configuration by running the daemon by hand:
